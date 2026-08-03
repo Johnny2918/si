@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión de Clima Laboral</title>
+<style>
+:root{
+  --primary:#0b3b75; --secondary:#145ca8; --accent:#20a4c9; --success:#198754;
+  --warning:#f2a900; --danger:#c0392b; --light:#f4f7fb; --dark:#1f2937;
+  --white:#fff; --muted:#667085; --border:#dfe6ef; --shadow:0 8px 24px rgba(11,59,117,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--light);color:var(--dark)}
+header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.brand{display:flex;gap:14px;align-items:center}.logo{width:52px;height:52px;border-radius:12px;background:#fff;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:18px}
+header h1{margin:0;font-size:22px}.subtitle{font-size:13px;opacity:.88;margin-top:4px}
+nav{background:#fff;border-bottom:1px solid var(--border);padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+nav button{border:0;background:transparent;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:650;color:var(--primary)}
+nav button.active,nav button:hover{background:#eaf3ff}
+main{max-width:1450px;margin:auto;padding:22px}
+.section{display:none}.section.active{display:block}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.grid{display:grid;gap:18px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:18px;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+.kpi .label{color:var(--muted);font-size:13px}.kpi .value{font-size:30px;font-weight:800;color:var(--primary);margin:8px 0}.kpi .note{font-size:12px;color:var(--muted)}
+h2{color:var(--primary);margin-top:0}h3{color:var(--secondary);margin-bottom:8px}
+p{line-height:1.55}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:11px;border-bottom:1px solid var(--border);vertical-align:top;text-align:left;font-size:14px}
+th{background:#edf4fc;color:var(--primary);position:sticky;top:64px}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.good{background:#e7f6ed;color:#187144}.badge.warn{background:#fff3d6;color:#996900}.badge.bad{background:#fde9e7;color:#a12e25}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.btn-primary{background:var(--primary);color:#fff}.btn-secondary{background:var(--secondary);color:#fff}.btn-success{background:var(--success);color:#fff}.btn-light{background:#eaf1f8;color:var(--primary)}.btn-danger{background:var(--danger);color:#fff}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font:inherit}
+label{display:block;font-weight:650;margin:9px 0 6px}
+.question{border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff}
+.question-title{font-weight:700;margin-bottom:10px}.likert{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.likert label{margin:0;padding:10px 5px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:12px;cursor:pointer;background:#fff}
+.likert input{width:auto}.likert label:hover{background:#eaf3ff}
+.progress{height:11px;background:#e8edf4;border-radius:999px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--secondary))}
+.chart{height:260px;display:flex;align-items:flex-end;gap:14px;padding:30px 15px 40px;border-left:1px solid var(--border);border-bottom:1px solid var(--border)}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.bar{width:65%;min-width:30px;background:linear-gradient(180deg,var(--accent),var(--secondary));border-radius:8px 8px 0 0;transition:.4s}.bar-value{font-weight:800;color:var(--primary);margin-bottom:6px}.bar-label{position:absolute;bottom:-34px;font-size:11px;text-align:center;width:120px;color:var(--muted)}
+.code-box{padding:18px;background:#eef6ff;border:2px dashed var(--secondary);border-radius:12px;text-align:center}.anonymous-code{font-size:28px;font-weight:900;letter-spacing:2px;color:var(--primary)}
+.alert{padding:13px 15px;border-radius:9px;margin:10px 0}.alert-info{background:#eaf4ff;color:#0b4d8a}.alert-success{background:#e9f7ee;color:#17683d}.alert-warning{background:#fff4dd;color:#8d6200}
+.list-clean{padding-left:20px}.list-clean li{margin-bottom:7px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:900px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.likert{grid-template-columns:1fr}.likert label{text-align:left}.chart{gap:4px}.bar-label{width:65px;font-size:9px}header{align-items:flex-start}.logo{display:none}}
+@media print{
+  nav,.no-print,.btn,.toolbar{display:none!important}body{background:#fff}main{max-width:none;padding:0}.section{display:none!important}.section.printable{display:block!important}.card,.kpi{box-shadow:none;break-inside:avoid}.chart{height:220px}th{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">CL</div>
+    <div><h1>Sistema de Gestión de Clima Laboral</h1><div class="subtitle">Diagnóstico, intervención, comunicación y mejora continua</div></div>
+  </div>
+  <div style="text-align:right"><strong>Organización: 40 colaboradores</strong><div class="subtitle" id="currentDate"></div></div>
+</header>
+
+<nav id="mainNav">
+  <button class="active" data-section="inicio">Inicio</button>
+  <button data-section="propuesta">Propuesta integral</button>
+  <button data-section="encuesta">Encuesta</button>
+  <button data-section="resultados">Resultados</button>
+  <button data-section="intervencion">Plan de acción</button>
+  <button data-section="comunicacion">Comunicación</button>
+  <button data-section="base">Base de datos</button>
+  <button data-section="reportes">Reportes</button>
+</nav>
+
+<main>
+<section id="inicio" class="section active">
+  <div class="grid grid-4">
+    <div class="kpi"><div class="label">Población objetivo</div><div class="value">40</div><div class="note">Colaboradores</div></div>
+    <div class="kpi"><div class="label">Respuestas registradas</div><div class="value" id="kpiResponses">0</div><div class="note" id="kpiParticipation">0% de participación</div></div>
+    <div class="kpi"><div class="label">Índice global</div><div class="value" id="kpiGlobal">0.0</div><div class="note">Escala de 1 a 5</div></div>
+    <div class="kpi"><div class="label">Dimensión prioritaria</div><div class="value" id="kpiPriority" style="font-size:21px">—</div><div class="note">Menor puntuación</div></div>
+  </div>
+  <div class="card">
+    <h2>Resumen ejecutivo</h2>
+    <p>El sistema permite administrar el ciclo completo de gestión del clima laboral: levantamiento anónimo de información, consolidación de resultados, identificación de brechas, diseño de planes de mejora, comunicación transparente y seguimiento periódico.</p>
+    <div class="grid grid-3">
+      <div><h3>Diagnóstico</h3><p class="muted">Encuesta estructurada en cinco dimensiones, escala Likert de cinco puntos y preguntas abiertas.</p></div>
+      <div><h3>Intervención</h3><p class="muted">Matriz automática con acciones, responsables, plazos e indicadores de éxito.</p></div>
+      <div><h3>Seguimiento</h3><p class="muted">Dashboard, base de datos local, exportación CSV/JSON y reporte imprimible en PDF.</p></div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn btn-primary" onclick="goTo('encuesta')">Aplicar encuesta</button>
+      <button class="btn btn-secondary" onclick="goTo('resultados')">Ver resultados</button>
+      <button class="btn btn-light" onclick="loadDemoData()">Cargar resultados simulados de 40 trabajadores</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ciclo de implementación</h2>
+    <table><thead><tr><th>Fase</th><th>Actividad central</th><th>Producto</th><th>Tiempo sugerido</th></tr></thead>
+    <tbody>
+      <tr><td>1. Preparación</td><td>Definir gobernanza, confidencialidad, población y cronograma.</td><td>Plan de implementación.</td><td>1 semana</td></tr>
+      <tr><td>2. Sensibilización</td><td>Comunicar propósito, anonimato y uso de resultados.</td><td>Campaña interna.</td><td>1 semana</td></tr>
+      <tr><td>3. Diagnóstico</td><td>Aplicar encuesta y métodos cualitativos.</td><td>Base de datos e informe.</td><td>2 semanas</td></tr>
+      <tr><td>4. Intervención</td><td>Priorizar brechas y formular planes SMART.</td><td>Matriz de acción.</td><td>2 semanas</td></tr>
+      <tr><td>5. Seguimiento</td><td>Monitorear KPI, ejecutar pulsos y rendir cuentas.</td><td>Tablero de control.</td><td>Trimestral</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="propuesta" class="section printable">
+  <div class="card">
+    <h2>1. Objetivos y alcance</h2>
+    <h3>Objetivo general</h3>
+    <p>Implementar un sistema integral, confiable y sostenible para medir, analizar y mejorar el clima laboral, fortaleciendo el bienestar, el compromiso, la productividad y la cultura organizacional de una institución conformada por 40 trabajadores.</p>
+    <h3>Objetivos específicos</h3>
+    <ul class="list-clean">
+      <li>Diagnosticar la percepción de los colaboradores sobre factores críticos de la experiencia laboral.</li>
+      <li>Identificar fortalezas, brechas y riesgos psicosociales u organizacionales que afecten el desempeño.</li>
+      <li>Convertir resultados en planes de mejora medibles, con responsables y plazos definidos.</li>
+      <li>Garantizar confidencialidad mediante códigos anónimos generados automáticamente.</li>
+      <li>Establecer mecanismos de comunicación, retroalimentación y seguimiento que generen confianza.</li>
+      <li>Construir una base histórica para comparar periodos, áreas y evolución de indicadores.</li>
+    </ul>
+    <h3>Alcance</h3>
+    <p>Comprende a los 40 colaboradores de la organización, independientemente de su modalidad contractual, área o nivel jerárquico. El sistema cubre diagnóstico cuantitativo y cualitativo, análisis, reporte, intervención, comunicación y monitoreo continuo. Los resultados se presentan de forma agregada; no se deben emitir reportes de grupos con menos de cinco participantes.</p>
+  </div>
+  <div class="card">
+    <h2>2. Dimensiones a evaluar</h2>
+    <table><thead><tr><th>Dimensión</th><th>Descripción</th><th>Resultado esperado</th></tr></thead><tbody>
+      <tr><td><strong>Liderazgo</strong></td><td>Calidad de la dirección, coherencia, apoyo, equidad, reconocimiento y capacidad de los jefes para orientar equipos.</td><td>Jefaturas confiables, cercanas y orientadas a resultados.</td></tr>
+      <tr><td><strong>Comunicación</strong></td><td>Claridad, oportunidad, bidireccionalidad y acceso a información institucional relevante.</td><td>Menor incertidumbre y mayor alineación.</td></tr>
+      <tr><td><strong>Compensación y beneficios</strong></td><td>Percepción de equidad interna, reconocimiento económico y no económico, beneficios y relación esfuerzo-recompensa.</td><td>Mayor percepción de justicia y valoración.</td></tr>
+      <tr><td><strong>Ambiente de trabajo</strong></td><td>Relaciones interpersonales, colaboración, respeto, inclusión, recursos, carga laboral y seguridad psicológica.</td><td>Entorno saludable, respetuoso y colaborativo.</td></tr>
+      <tr><td><strong>Desarrollo profesional</strong></td><td>Oportunidades de aprendizaje, capacitación, movilidad, retroalimentación y crecimiento.</td><td>Mayor empleabilidad, compromiso y retención.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h2>3. Metodología de diagnóstico</h2>
+    <p><strong>Instrumento:</strong> encuesta anónima de 25 ítems cerrados, cinco por dimensión, usando escala Likert: 1 = Totalmente en desacuerdo, 2 = En desacuerdo, 3 = Ni de acuerdo ni en desacuerdo, 4 = De acuerdo, 5 = Totalmente de acuerdo. Incluye dos preguntas abiertas.</p>
+    <p><strong>Criterio de lectura:</strong> 4,20–5,00 Fortaleza; 3,60–4,19 Favorable; 3,00–3,59 Atención; menor a 3,00 Crítico.</p>
+    <h3>Métodos complementarios</h3>
+    <ul class="list-clean">
+      <li>Grupos focales de 6 a 8 personas, segmentados por nivel o área.</li>
+      <li>Entrevistas semiestructuradas a líderes y actores clave.</li>
+      <li>Análisis de indicadores: rotación, ausentismo, permisos, quejas, accidentes, desempeño y capacitación.</li>
+      <li>Buzón confidencial de sugerencias y observación de dinámicas de trabajo.</li>
+      <li>Taller de validación de hallazgos para diferenciar síntomas, causas y acciones.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>6. Monitoreo y evaluación continua</h2>
+    <table><thead><tr><th>Medición</th><th>Frecuencia</th><th>Propósito</th><th>Indicador recomendado</th></tr></thead><tbody>
+      <tr><td>Encuesta integral</td><td>Anual</td><td>Evaluar las cinco dimensiones y comparar tendencias.</td><td>Índice global y por dimensión.</td></tr>
+      <tr><td>Encuesta pulso</td><td>Trimestral</td><td>Medir avances en dos o tres temas prioritarios.</td><td>Variación trimestral.</td></tr>
+      <tr><td>Revisión del plan</td><td>Mensual</td><td>Controlar cumplimiento de acciones.</td><td>% acciones ejecutadas.</td></tr>
+      <tr><td>Comité de clima</td><td>Bimensual</td><td>Resolver bloqueos y revisar evidencia.</td><td>% acuerdos cumplidos.</td></tr>
+      <tr><td>Rendición de cuentas</td><td>Semestral</td><td>Comunicar avances a toda la organización.</td><td>Percepción de transparencia.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="encuesta" class="section">
+  <div class="card">
+    <h2>Encuesta anónima de clima laboral</h2>
+    <div class="alert alert-info">No se solicitan nombres, números de identificación ni correos. El código se genera automáticamente y sirve únicamente para control técnico de registros.</div>
+    <div class="code-box">
+      <div class="muted">Código anónimo automático</div>
+      <div class="anonymous-code" id="anonymousCode">—</div>
+      <button class="btn btn-light no-print" onclick="generateAnonymousCode()">Generar nuevo código</button>
+    </div>
+    <div class="grid grid-3">
+      <div><label>Área general</label><select id="area"><option>Académica</option><option>Administrativa</option><option>Dirección</option><option>Servicios y apoyo</option><option>Otra</option></select></div>
+      <div><label>Antigüedad</label><select id="tenure"><option>Menos de 1 año</option><option>1 a 3 años</option><option>4 a 6 años</option><option>7 años o más</option></select></div>
+      <div><label>Modalidad</label><select id="modality"><option>Presencial</option><option>Híbrida</option><option>Remota</option></select></div>
+    </div>
+    <form id="surveyForm"></form>
+    <div class="grid grid-2">
+      <div><label>¿Qué aspecto de la organización debería mantenerse?</label><textarea id="openStrength" rows="4"></textarea></div>
+      <div><label>¿Qué aspecto debería mejorarse prioritariamente?</label><textarea id="openImprove" rows="4"></textarea></div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="btn btn-success" onclick="submitSurvey(event)">Guardar encuesta</button>
+      <button class="btn btn-light" onclick="resetSurvey()">Limpiar</button>
+    </div>
+    <div id="surveyMessage"></div>
+  </div>
+</section>
+
+<section id="resultados" class="section printable">
+  <div class="grid grid-4">
+    <div class="kpi"><div class="label">Participación</div><div class="value" id="resultParticipation">0%</div><div class="note">Meta mínima: 85%</div></div>
+    <div class="kpi"><div class="label">Índice global</div><div class="value" id="resultGlobal">0.00</div><div class="note">Escala 1–5</div></div>
+    <div class="kpi"><div class="label">Fortaleza principal</div><div class="value" id="resultStrength" style="font-size:19px">—</div><div class="note">Mayor puntuación</div></div>
+    <div class="kpi"><div class="label">Prioridad</div><div class="value" id="resultPriority" style="font-size:19px">—</div><div class="note">Menor puntuación</div></div>
+  </div>
+  <div class="card">
+    <h2>Resultados por dimensión</h2>
+    <div class="chart" id="dimensionChart"></div>
+  </div>
+  <div class="card">
+    <h2>Interpretación ejecutiva</h2>
+    <div id="executiveInterpretation" class="alert alert-info">No existen datos suficientes.</div>
+    <table><thead><tr><th>Dimensión</th><th>Promedio</th><th>Índice favorable</th><th>Clasificación</th><th>Brecha a 5</th></tr></thead><tbody id="dimensionTable"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>Resultados simulados esperados para 40 colaboradores</h2>
+    <p class="muted">Al utilizar “Cargar resultados simulados”, el sistema genera 40 encuestas de demostración para validar el funcionamiento. Estos resultados no sustituyen el diagnóstico real.</p>
+    <div id="demoSummary"></div>
+  </div>
+</section>
+
+<section id="intervencion" class="section printable">
+  <div class="card">
+    <h2>4. Plan de acción y matriz de intervención</h2>
+    <p>La priorización combina puntuación, impacto organizacional y factibilidad. Las dimensiones con promedio inferior a 3,60 deben contar con un plan formal. Las inferiores a 3,00 requieren intervención inmediata.</p>
+    <div class="toolbar no-print"><button class="btn btn-primary" onclick="generateActionPlan()">Actualizar matriz desde resultados</button></div>
+    <table><thead><tr><th>Indicador / brecha</th><th>Acción de mejora</th><th>Responsable</th><th>Plazo</th><th>KPI de éxito</th><th>Estado</th></tr></thead><tbody id="actionTable"></tbody></table>
+  </div>
+</section>
+
+<section id="comunicacion" class="section printable">
+  <div class="card">
+    <h2>5. Estrategia de comunicación y retroalimentación</h2>
+    <table><thead><tr><th>Momento</th><th>Mensaje central</th><th>Canal</th><th>Responsable</th></tr></thead><tbody>
+      <tr><td>Antes de la encuesta</td><td>Propósito, confidencialidad, duración, uso de datos y compromiso de comunicar resultados.</td><td>Correo, reunión general, cartelera y jefaturas.</td><td>Dirección y Talento Humano.</td></tr>
+      <tr><td>Durante la aplicación</td><td>Recordatorios neutrales, tasa de participación general y soporte técnico.</td><td>Correo y mensajería interna.</td><td>Talento Humano.</td></tr>
+      <tr><td>Después del cierre</td><td>Fecha de publicación, agradecimiento y próximos pasos.</td><td>Comunicado institucional.</td><td>Dirección.</td></tr>
+      <tr><td>Presentación de resultados</td><td>Fortalezas, oportunidades, decisiones y límites del análisis, sin identificar personas.</td><td>Reunión general e infografía.</td><td>Dirección y Comité de Clima.</td></tr>
+      <tr><td>Seguimiento</td><td>Avances, acciones completadas, dificultades y ajustes.</td><td>Boletín mensual y tablero.</td><td>Responsables de acción.</td></tr>
+    </tbody></table>
+    <h3>Lineamientos para generar confianza</h3>
+    <ul class="list-clean">
+      <li>Publicar los resultados en máximo 15 días laborables desde el cierre.</li>
+      <li>Comunicar tanto fortalezas como brechas; evitar mensajes defensivos.</li>
+      <li>No prometer acciones que no tengan presupuesto, responsable o plazo.</li>
+      <li>Explicar qué aspectos sí pueden cambiar, cuáles requieren análisis y cuáles dependen de políticas superiores.</li>
+      <li>Presentar evidencias periódicas de ejecución bajo el principio “ustedes dijeron, nosotros actuamos”.</li>
+      <li>Proteger el anonimato: reportar únicamente grupos de cinco o más respuestas.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="base" class="section">
+  <div class="card">
+    <h2>8. Base de datos de resultados</h2>
+    <p class="muted">Los datos se guardan en el almacenamiento local del navegador. Para un entorno institucional se recomienda migrar a una API segura con autenticación, cifrado, respaldos y roles de acceso.</p>
+    <div class="toolbar no-print">
+      <button class="btn btn-primary" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn btn-secondary" onclick="exportJSON()">Exportar JSON</button>
+      <button class="btn btn-light" onclick="loadDemoData()">Generar 40 registros simulados</button>
+      <button class="btn btn-danger" onclick="clearDatabase()">Eliminar base local</button>
+    </div>
+    <div style="overflow:auto;max-height:600px"><table><thead><tr><th>Código</th><th>Fecha</th><th>Área</th><th>Antigüedad</th><th>Liderazgo</th><th>Comunicación</th><th>Compensación</th><th>Ambiente</th><th>Desarrollo</th><th>Global</th></tr></thead><tbody id="databaseTable"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>Diccionario de datos</h3>
+    <table><thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>
+      <tr><td>anonymousCode</td><td>Texto</td><td>Identificador técnico no vinculado con la identidad del colaborador.</td></tr>
+      <tr><td>timestamp</td><td>Fecha/hora</td><td>Momento de registro.</td></tr>
+      <tr><td>area, tenure, modality</td><td>Categórico</td><td>Variables de segmentación general.</td></tr>
+      <tr><td>answers</td><td>Arreglo numérico</td><td>25 respuestas Likert.</td></tr>
+      <tr><td>dimensionScores</td><td>Objeto numérico</td><td>Promedios de las cinco dimensiones.</td></tr>
+      <tr><td>globalScore</td><td>Decimal</td><td>Promedio general de la encuesta.</td></tr>
+      <tr><td>openStrength, openImprove</td><td>Texto</td><td>Comentarios abiertos.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="reportes" class="section printable">
+  <div class="card">
+    <h2>7. Reportes PDF</h2>
+    <p>El reporte incluye resumen ejecutivo, participación, puntuaciones por dimensión, interpretación, matriz de intervención y estrategia de seguimiento.</p>
+    <div class="toolbar no-print">
+      <button class="btn btn-primary" onclick="printReport()">Generar / guardar PDF</button>
+      <button class="btn btn-secondary" onclick="exportCSV()">Descargar base CSV</button>
+    </div>
+    <div class="alert alert-info">Al seleccionar “Generar / guardar PDF”, el navegador abrirá el cuadro de impresión. Elija “Guardar como PDF”, tamaño A4 y márgenes predeterminados.</div>
+    <div id="reportPreview"></div>
+  </div>
+</section>
+</main>
+<div class="footer">Sistema de Gestión de Clima Laboral · Versión demostrativa de un solo archivo</div>
+
+<script>
+const dimensions = {
+  "Liderazgo":[
+    "Mi jefe inmediato comunica con claridad las prioridades del equipo.",
+    "Recibo apoyo de mi jefe para resolver dificultades de trabajo.",
+    "Las decisiones de la jefatura se perciben coherentes y justas.",
+    "Mi jefe reconoce oportunamente los logros y aportes.",
+    "Existe confianza para expresar opiniones diferentes a la jefatura."
+  ],
+  "Comunicación":[
+    "Recibo la información necesaria para realizar mi trabajo.",
+    "La información institucional se comunica de forma oportuna.",
+    "Los canales internos permiten realizar preguntas y recibir respuestas.",
+    "Los cambios organizacionales se explican de manera clara.",
+    "Existe coordinación efectiva entre áreas."
+  ],
+  "Compensación y beneficios":[
+    "Considero justa la relación entre mis responsabilidades y mi compensación.",
+    "Los beneficios ofrecidos responden a necesidades relevantes.",
+    "Los criterios de reconocimiento son transparentes.",
+    "Mi esfuerzo adicional es valorado por la organización.",
+    "Percibo equidad en las condiciones laborales."
+  ],
+  "Ambiente de trabajo":[
+    "En mi equipo existe respeto entre compañeros.",
+    "Puedo realizar mi trabajo sin temor a represalias por expresar inquietudes.",
+    "La carga laboral es razonable y puede gestionarse adecuadamente.",
+    "Dispongo de recursos y condiciones para desempeñar mis funciones.",
+    "Existe colaboración entre personas y áreas."
+  ],
+  "Desarrollo profesional":[
+    "Tengo oportunidades de capacitación relacionadas con mi puesto.",
+    "Recibo retroalimentación útil para mejorar mi desempeño.",
+    "Conozco las posibilidades de crecimiento dentro de la organización.",
+    "La organización aprovecha mis capacidades y conocimientos.",
+    "Se promueve el aprendizaje y la innovación."
+  ]
+};
+const dimNames = Object.keys(dimensions);
+let responses = JSON.parse(localStorage.getItem("climateResponses")||"[]");
+
+document.getElementById("currentDate").textContent = new Date().toLocaleDateString("es-EC",{year:"numeric",month:"long",day:"numeric"});
+document.querySelectorAll("nav button").forEach(btn=>btn.addEventListener("click",()=>goTo(btn.dataset.section)));
+
+function goTo(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const navBtn=document.querySelector(`nav button[data-section="${id}"]`); if(navBtn) navBtn.classList.add("active");
+  if(id==="resultados") renderResults();
+  if(id==="base") renderDatabase();
+  if(id==="intervencion") generateActionPlan();
+  if(id==="reportes") renderReportPreview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function generateAnonymousCode(){
+  const y=new Date().getFullYear();
+  let code;
+  do{code=`CL-${y}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;}while(responses.some(r=>r.anonymousCode===code));
+  document.getElementById("anonymousCode").textContent=code; return code;
+}
+function buildSurvey(){
+  const form=document.getElementById("surveyForm"); form.innerHTML="";
+  let index=0;
+  for(const [dim,qs] of Object.entries(dimensions)){
+    const h=document.createElement("h3"); h.textContent=dim; form.appendChild(h);
+    qs.forEach(q=>{
+      index++;
+      const div=document.createElement("div"); div.className="question";
+      div.innerHTML=`<div class="question-title">${index}. ${q}</div><div class="likert">
+      ${[1,2,3,4,5].map(v=>`<label><input type="radio" name="q${index}" value="${v}"> ${v}<br><span>${["Totalmente en desacuerdo","En desacuerdo","Neutral","De acuerdo","Totalmente de acuerdo"][v-1]}</span></label>`).join("")}
+      </div>`;
+      form.appendChild(div);
+    });
+  }
+}
+function submitSurvey(e){
+  e.preventDefault();
+  const answers=[];
+  for(let i=1;i<=25;i++){const val=document.querySelector(`input[name="q${i}"]:checked`); if(!val){alert(`Complete la pregunta ${i}.`);return;} answers.push(Number(val.value));}
+  const dimensionScores={}; let start=0;
+  dimNames.forEach(d=>{const arr=answers.slice(start,start+5);dimensionScores[d]=avg(arr);start+=5;});
+  const record={
+    anonymousCode:document.getElementById("anonymousCode").textContent==="—"?generateAnonymousCode():document.getElementById("anonymousCode").textContent,
+    timestamp:new Date().toISOString(),area:document.getElementById("area").value,tenure:document.getElementById("tenure").value,
+    modality:document.getElementById("modality").value,answers,dimensionScores,globalScore:avg(answers),
+    openStrength:document.getElementById("openStrength").value.trim(),openImprove:document.getElementById("openImprove").value.trim()
+  };
+  responses.push(record); save();
+  document.getElementById("surveyMessage").innerHTML='<div class="alert alert-success">Encuesta guardada correctamente. Gracias por participar.</div>';
+  setTimeout(resetSurvey,900); updateAll();
+}
+function resetSurvey(){document.getElementById("surveyForm").reset();document.getElementById("openStrength").value="";document.getElementById("openImprove").value="";generateAnonymousCode();}
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0}
+function save(){localStorage.setItem("climateResponses",JSON.stringify(responses))}
+function classify(v){if(v>=4.2)return["Fortaleza","good"];if(v>=3.6)return["Favorable","good"];if(v>=3.0)return["Atención","warn"];return["Crítico","bad"]}
+function getStats(){
+  const dimensionAverages={}; const favorable={};
+  dimNames.forEach(d=>{
+    const vals=responses.map(r=>r.dimensionScores[d]);
+    dimensionAverages[d]=avg(vals);
+    const all=[]; responses.forEach(r=>{const idx=dimNames.indexOf(d)*5;all.push(...r.answers.slice(idx,idx+5));});
+    favorable[d]=all.length?all.filter(v=>v>=4).length/all.length*100:0;
+  });
+  return {count:responses.length,participation:Math.min(100,responses.length/40*100),global:avg(responses.map(r=>r.globalScore)),dimensionAverages,favorable};
+}
+function renderResults(){
+  const s=getStats();
+  document.getElementById("resultParticipation").textContent=s.participation.toFixed(0)+"%";
+  document.getElementById("resultGlobal").textContent=s.global.toFixed(2);
+  const sorted=Object.entries(s.dimensionAverages).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("resultStrength").textContent=s.count?sorted[0][0]:"—";
+  document.getElementById("resultPriority").textContent=s.count?sorted[sorted.length-1][0]:"—";
+  const chart=document.getElementById("dimensionChart"); chart.innerHTML="";
+  dimNames.forEach(d=>{
+    const v=s.dimensionAverages[d]||0;
+    chart.innerHTML+=`<div class="bar-wrap"><div class="bar-value">${v.toFixed(2)}</div><div class="bar" style="height:${v/5*100}%"></div><div class="bar-label">${d}</div></div>`;
+  });
+  const tb=document.getElementById("dimensionTable");tb.innerHTML="";
+  dimNames.forEach(d=>{const v=s.dimensionAverages[d]||0;const c=classify(v);tb.innerHTML+=`<tr><td>${d}</td><td>${v.toFixed(2)}</td><td>${s.favorable[d].toFixed(1)}%</td><td><span class="badge ${c[1]}">${c[0]}</span></td><td>${(5-v).toFixed(2)}</td></tr>`;});
+  const interpretation=document.getElementById("executiveInterpretation");
+  if(!s.count) interpretation.textContent="No existen datos suficientes.";
+  else{
+    const priority=sorted[sorted.length-1], strength=sorted[0];
+    interpretation.innerHTML=`Con ${s.count} respuestas (${s.participation.toFixed(0)}% de participación), el índice global es <strong>${s.global.toFixed(2)}</strong>. La principal fortaleza es <strong>${strength[0]}</strong> (${strength[1].toFixed(2)}) y la prioridad de intervención es <strong>${priority[0]}</strong> (${priority[1].toFixed(2)}).`;
+  }
+  document.getElementById("demoSummary").innerHTML=s.count===40?`<div class="alert alert-success">La base contiene 40 respuestas. Participación simulada: 100%. Índice global: ${s.global.toFixed(2)}.</div>`:"";
+}
+function renderDatabase(){
+ const body=document.getElementById("databaseTable");body.innerHTML="";
+ responses.forEach(r=>body.innerHTML+=`<tr><td>${r.anonymousCode}</td><td>${new Date(r.timestamp).toLocaleString("es-EC")}</td><td>${r.area}</td><td>${r.tenure}</td>${dimNames.map(d=>`<td>${r.dimensionScores[d].toFixed(2)}</td>`).join("")}<td><strong>${r.globalScore.toFixed(2)}</strong></td></tr>`);
+}
+const actionCatalog={
+"Liderazgo":{action:"Programa de liderazgo: formación, acuerdos de gestión, reuniones uno a uno y evaluación 180°.",owner:"Dirección / Talento Humano",term:"90 días",kpi:"Subir ≥0,40 puntos; 90% de jefaturas capacitadas."},
+"Comunicación":{action:"Implementar calendario editorial, reuniones breves por área, boletín y protocolo de comunicación de cambios.",owner:"Comunicación / Dirección",term:"60 días",kpi:"Subir ≥0,35 puntos; 85% percibe información oportuna."},
+"Compensación y beneficios":{action:"Revisar equidad interna, socializar criterios y crear un esquema de reconocimiento no monetario.",owner:"Dirección / Finanzas / TH",term:"120 días",kpi:"Subir ≥0,30 puntos; 100% de criterios documentados."},
+"Ambiente de trabajo":{action:"Talleres de convivencia, protocolo de respeto, revisión de cargas y espacios de integración.",owner:"Talento Humano / Jefaturas",term:"90 días",kpi:"Subir ≥0,40 puntos; reducir conflictos reportados 25%."},
+"Desarrollo profesional":{action:"Levantar brechas, plan anual de capacitación, rutas de aprendizaje y retroalimentación trimestral.",owner:"Talento Humano / Jefaturas",term:"120 días",kpi:"80% cumple plan; subir ≥0,40 puntos."}
+};
+function generateActionPlan(){
+ const s=getStats();const tb=document.getElementById("actionTable");tb.innerHTML="";
+ dimNames.map(d=>[d,s.dimensionAverages[d]||0]).sort((a,b)=>a[1]-b[1]).forEach(([d,v],i)=>{
+   const a=actionCatalog[d],c=classify(v);
+   tb.innerHTML+=`<tr><td><strong>${d}</strong><br>Promedio: ${v.toFixed(2)}<br><span class="badge ${c[1]}">${c[0]}</span></td><td>${a.action}</td><td>${a.owner}</td><td>${a.term}</td><td>${a.kpi}</td><td>${i<2?'<span class="badge warn">Prioritaria</span>':'<span class="badge good">Programada</span>'}</td></tr>`;
+ });
+}
+function loadDemoData(){
+  const areaList=["Académica","Administrativa","Dirección","Servicios y apoyo"];
+  const tenureList=["Menos de 1 año","1 a 3 años","4 a 6 años","7 años o más"];
+  const targets=[3.85,3.48,3.12,4.05,3.38];
+  responses=[];
+  for(let n=0;n<40;n++){
+    const answers=[];const dimensionScores={};
+    targets.forEach((t,di)=>{
+      const arr=[];
+      for(let j=0;j<5;j++){const noise=(Math.random()-.5)*1.8;let v=Math.round(t+noise);v=Math.max(1,Math.min(5,v));arr.push(v);answers.push(v);}
+      dimensionScores[dimNames[di]]=avg(arr);
+    });
+    responses.push({anonymousCode:`CL-${new Date().getFullYear()}-${String(n+1).padStart(3,"0")}-${Math.random().toString(36).slice(2,4).toUpperCase()}`,
+      timestamp:new Date(Date.now()-Math.random()*15*86400000).toISOString(),area:areaList[n%areaList.length],tenure:tenureList[n%tenureList.length],
+      modality:"Presencial",answers,dimensionScores,globalScore:avg(answers),
+      openStrength:n%3===0?"Buen ambiente y colaboración entre compañeros.":"",
+      openImprove:n%2===0?"Mejorar comunicación, reconocimiento y oportunidades de crecimiento.":""});
+  }
+  save();updateAll();alert("Se generaron 40 respuestas simuladas.");
+}
+function exportCSV(){
+ if(!responses.length){alert("No existen datos.");return;}
+ const head=["Código","Fecha","Área","Antigüedad","Modalidad",...dimNames,"Global","Fortaleza abierta","Mejora abierta"];
+ const rows=responses.map(r=>[r.anonymousCode,r.timestamp,r.area,r.tenure,r.modality,...dimNames.map(d=>r.dimensionScores[d].toFixed(2)),r.globalScore.toFixed(2),r.openStrength,r.openImprove]);
+ const csv=[head,...rows].map(row=>row.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");
+ downloadFile("\ufeff"+csv,"base_clima_laboral.csv","text/csv;charset=utf-8");
+}
+function exportJSON(){downloadFile(JSON.stringify(responses,null,2),"base_clima_laboral.json","application/json")}
+function downloadFile(content,name,type){const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function clearDatabase(){if(confirm("¿Eliminar todos los registros locales?")){responses=[];save();updateAll();}}
+function renderReportPreview(){
+ const s=getStats();const sorted=Object.entries(s.dimensionAverages).sort((a,b)=>b[1]-a[1]);
+ document.getElementById("reportPreview").innerHTML=`
+ <hr><h2>Informe ejecutivo de clima laboral</h2>
+ <p><strong>Fecha:</strong> ${new Date().toLocaleDateString("es-EC")} &nbsp; <strong>Población:</strong> 40 &nbsp; <strong>Respuestas:</strong> ${s.count} &nbsp; <strong>Participación:</strong> ${s.participation.toFixed(0)}%</p>
+ <p><strong>Índice global:</strong> ${s.global.toFixed(2)} / 5. ${s.count?`La fortaleza principal es ${sorted[0][0]} y la prioridad es ${sorted[sorted.length-1][0]}.`:"No existen datos."}</p>
+ <table><thead><tr><th>Dimensión</th><th>Promedio</th><th>Favorable</th><th>Estado</th></tr></thead><tbody>
+ ${dimNames.map(d=>{const c=classify(s.dimensionAverages[d]||0);return `<tr><td>${d}</td><td>${(s.dimensionAverages[d]||0).toFixed(2)}</td><td>${s.favorable[d].toFixed(1)}%</td><td>${c[0]}</td></tr>`}).join("")}
+ </tbody></table><h3>Recomendación</h3><p>Priorizar las dos dimensiones con menor puntuación, ejecutar acciones con responsables y plazos, y aplicar una encuesta pulso dentro de 90 días.</p>`;
+}
+function printReport(){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("printable"));
+ ["resultados","intervencion","comunicacion","reportes"].forEach(id=>document.getElementById(id).classList.add("printable"));
+ renderResults();generateActionPlan();renderReportPreview();window.print();
+}
+function updateAll(){
+ const s=getStats();document.getElementById("kpiResponses").textContent=s.count;document.getElementById("kpiParticipation").textContent=s.participation.toFixed(0)+"% de participación";
+ document.getElementById("kpiGlobal").textContent=s.global.toFixed(2);
+ const entries=Object.entries(s.dimensionAverages).sort((a,b)=>a[1]-b[1]);document.getElementById("kpiPriority").textContent=s.count?entries[0][0]:"—";
+ renderResults();renderDatabase();generateActionPlan();renderReportPreview();
+}
+buildSurvey();generateAnonymousCode();updateAll();
+</script>
+</body>
+</html>
